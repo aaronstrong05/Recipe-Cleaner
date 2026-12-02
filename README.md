@@ -1,4 +1,9 @@
-`Sites used for current state of program (save as HTML only)`
+`Use Instructions`
+Choose any recipe, save to device as Webpage HTML only. 
+Open src/extract.py, call summarize_page() using the .html file path as argument.
+
+
+`Sites used for .ipynb notebooks (save as HTML only)`
 | Rename As: | URL |
 | ---------- | --- |
 | test1.html | https://preppykitchen.com/french-macarons/ |

@@ -4,9 +4,12 @@ from bs4 import BeautifulSoup
 import json
 import html
 
-def load_ld_blocks(path):
-    test_file_text = Path(path).read_text(encoding="utf-8")
-    soup = BeautifulSoup(test_file_text, 'html.parser')
+def file_to_str(path):
+    page_text = Path(path).read_text(encoding="utf-8")
+    return page_text
+
+def load_ld_blocks(page_text):
+    soup = BeautifulSoup(page_text, 'html.parser')
 
     ld_blocks = soup.find_all('script', type = "application/ld+json" )
     ld_parsed = []
@@ -47,12 +50,12 @@ def get_steps(recipe):
     return all_steps
 
 def steps_from_page(path):
-    blocks = load_ld_blocks(path)
+    blocks = load_ld_blocks(file_to_str(path))
     steps = get_steps(find_recipe(blocks[0]["@graph"]))
     return steps
 
 def summarize_page(path): #call this function with the file path to the recipes .HTML content
-    blocks = load_ld_blocks(path)
+    blocks = load_ld_blocks(file_to_str(path))
     recipe = find_recipe(blocks[0]["@graph"])
     nutritionBool = "nutrition" in recipe
     page_data ={"Name": html.unescape(recipe["name"]), "Step count": len(steps_from_page(path)), "Ingredients": len(recipe["recipeIngredient"]), "Has Nutrition": nutritionBool}

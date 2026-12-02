@@ -3,6 +3,9 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 import json
 import html
+import streamlit as st
+import requests
+from streamlit.errors import StreamlitDuplicateElementKey
 
 def file_to_str(path):
     page_text = Path(path).read_text(encoding="utf-8")
@@ -60,3 +63,21 @@ def summarize_page(path): #call this function with the file path to the recipes 
     nutritionBool = "nutrition" in recipe
     page_data ={"Name": html.unescape(recipe["name"]), "Step count": len(steps_from_page(path)), "Ingredients": len(recipe["recipeIngredient"]), "Has Nutrition": nutritionBool}
     return page_data
+
+def read_recipe_from_input(siteText):
+    #store the ld_blocks of site data
+        blocks = load_ld_blocks(siteText)
+        #locate recipe dictionary within @graph
+        recipe = find_recipe(blocks[0]["@graph"])
+        #locate recipe steps
+        steps = get_steps(recipe)
+        #display recipe name
+        #display name, ingredients and steps
+        st.subheader(recipe['name'])
+        try:
+            for i, ingredient in enumerate(recipe["recipeIngredient"]):
+                st.checkbox(label=ingredient, key = f"ingredient_{i}")
+            for i, step in enumerate(steps, start=1):
+                        st.text(f"{i}. {step}")
+        except StreamlitDuplicateElementKey:
+            st.error("Only 1 recipe at a time!")

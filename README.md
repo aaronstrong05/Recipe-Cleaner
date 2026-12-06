@@ -1,6 +1,8 @@
+`URL`
+https://recipeviewer.streamlit.app/
+
 `Use Instructions`
-Choose any recipe, save to device as Webpage HTML only. 
-Open src/extract.py, call summarize_page() using the .html file path as argument.
+Choose any recipe, either copy/paste recipe's URL or upload websites HTML data
 
 
 `Sites used for .ipynb notebooks (save as HTML only)`

@@ -27,7 +27,14 @@ def load_ld_blocks(page_text):
 
 def find_recipe(graph):
     recipe = None
-    for item in graph:
+    if isinstance(graph, list):
+         items = graph
+    elif "@graph" in graph:
+         items = graph["@graph"]
+    else:
+         items = [graph]
+
+    for item in items:
         if not isinstance(item, dict):
             continue
         item_type = item.get("@type", "none")
@@ -40,6 +47,7 @@ def find_recipe(graph):
         if match:
             recipe = item
     return recipe
+    
 
 def get_steps(recipe):
 
@@ -47,28 +55,35 @@ def get_steps(recipe):
     for sections in recipe["recipeInstructions"]:
         if sections.get("@type") == "HowToStep":
             all_steps.append(sections['text'])    
-        else:
+        elif sections.get('@type') == "HowToSection":
             for step in sections['itemListElement']:
                 all_steps.append(step['text'])
+        else:
+             continue
     return all_steps
 
 def steps_from_page(path):
     blocks = load_ld_blocks(file_to_str(path))
-    steps = get_steps(find_recipe(blocks[0]["@graph"]))
+    steps = get_steps(find_recipe(blocks[0]))
     return steps
 
 def summarize_page(path): #call this function with the file path to the recipes .HTML content
     blocks = load_ld_blocks(file_to_str(path))
-    recipe = find_recipe(blocks[0]["@graph"])
+    recipe = find_recipe(blocks[0])
     nutritionBool = "nutrition" in recipe
     page_data ={"Name": html.unescape(recipe["name"]), "Step count": len(steps_from_page(path)), "Ingredients": len(recipe["recipeIngredient"]), "Has Nutrition": nutritionBool}
     return page_data
 
 def read_recipe_from_input(siteText):
-    #store the ld_blocks of site data
+        #store the ld_blocks of site data
         blocks = load_ld_blocks(siteText)
+        try:
         #locate recipe dictionary within @graph
-        recipe = find_recipe(blocks[0]["@graph"])
+            recipe = find_recipe(blocks[0])
+        except IndexError:
+            st.error("Sorry! No recipe data found for this webpage. Please try another.")
+            return
+
         #locate recipe steps
         steps = get_steps(recipe)
         #display recipe name
